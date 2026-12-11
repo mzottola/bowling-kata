@@ -27,10 +27,15 @@ dependencies {
 testing {
     suites {
         // Configure the built-in test suite
-        val test = named<JvmTestSuite>("test") {
-            // Use JUnit Jupiter test framework
-            useJUnitJupiter("6.0.1")
-        }
+        val test =
+            named<JvmTestSuite>("test") {
+                // Use JUnit Jupiter test framework
+                useJUnitJupiter("6.0.1")
+
+                dependencies {
+                    implementation(libs.assertj.core)
+                }
+            }
     }
 }
 
