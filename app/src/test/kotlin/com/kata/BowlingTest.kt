@@ -33,4 +33,17 @@ class BowlingTest {
         }
         Assertions.assertThat(bowlingGame.score()).isEqualTo(16)
     }
+
+    // 10, 3, 4, puis 16 × 0	24	Frame d'un seul lancer, bonus des 2 suivants
+    @Test
+    fun `should result to score 24 when rolling a strike`() {
+        val bowlingGame = BowlingGame()
+        bowlingGame.roll(10)
+        bowlingGame.roll(3)
+        bowlingGame.roll(4)
+        (5..20).forEach {
+            bowlingGame.roll(0)
+        }
+        Assertions.assertThat(bowlingGame.score()).isEqualTo(24)
+    }
 }

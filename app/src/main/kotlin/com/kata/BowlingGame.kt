@@ -5,27 +5,37 @@ package com.kata
 
 class BowlingGame {
     val rolls = mutableListOf<Int>()
+    var turn = 0
 
     fun roll(pins: Int) {
         rolls.add(pins)
+        turn += 1
+        if (pins == 10 && turn % 2 != 0) {
+            rolls.add(0) // fake when strike
+        }
     }
 
     fun score(): Int {
         val frames = rolls.chunked(2).map { it[0] to it[1] }
-        return frames.mapIndexed { index, pair ->
-            if (index == 0) {
-                pair.sum()
-            } else {
-                if (frames[index-1].isSpare()) {
-                    pair.first + pair.sum()
-                }  else {
+        return frames
+            .mapIndexed { index, pair ->
+                if (index == 0) {
                     pair.sum()
+                } else {
+                    if (frames[index - 1].isStrike()) {
+                        2 * pair.sum()
+                    } else if (frames[index - 1].isSpare()) {
+                        pair.first + pair.sum()
+                    } else {
+                        pair.sum()
+                    }
                 }
-            }
-        }.sum()
+            }.sum()
     }
 
-    fun Pair<Int,Int>.sum() = first + second
-    fun Pair<Int,Int>.isSpare() = sum() == 10
+    fun Pair<Int, Int>.sum() = first + second
 
+    fun Pair<Int, Int>.isSpare() = sum() == 10 && first != 10
+
+    fun Pair<Int, Int>.isStrike() = first == 10
 }
