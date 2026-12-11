@@ -4,12 +4,28 @@
 package com.kata
 
 class BowlingGame {
-
-    var score = 0
+    val rolls = mutableListOf<Int>()
 
     fun roll(pins: Int) {
-        score += pins
+        rolls.add(pins)
     }
 
-    fun score(): Int = score
+    fun score(): Int {
+        val frames = rolls.chunked(2).map { it[0] to it[1] }
+        return frames.mapIndexed { index, pair ->
+            if (index == 0) {
+                pair.sum()
+            } else {
+                if (frames[index-1].isSpare()) {
+                    pair.first + pair.sum()
+                }  else {
+                    pair.sum()
+                }
+            }
+        }.sum()
+    }
+
+    fun Pair<Int,Int>.sum() = first + second
+    fun Pair<Int,Int>.isSpare() = sum() == 10
+
 }
