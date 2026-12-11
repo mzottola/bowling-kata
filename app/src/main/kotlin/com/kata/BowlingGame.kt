@@ -4,8 +4,12 @@
 package com.kata
 
 class BowlingGame {
+
+    var score = 0
+
     fun roll(pins: Int) {
+        score += pins
     }
 
-    fun score(): Int = 0
+    fun score(): Int = score
 }
