@@ -4,33 +4,62 @@
 package com.kata
 
 class BowlingGame {
-    val rolls = mutableListOf<Int>()
-    var turn = 0
+    sealed class Frame(
+        val firstScore: Int,
+    )
+
+    class Strike : Frame(10)
+
+    class FrameWithTwoTurns(
+        firstScore: Int,
+        var secondScore: Int = 0,
+    ) : Frame(firstScore) {
+        fun isSpare() = firstScore + secondScore == 10
+
+        fun score() = firstScore + secondScore
+    }
+
+    val frames: MutableList<Frame> = mutableListOf()
+    var currentFrame: FrameWithTwoTurns? = null
 
     fun roll(pins: Int) {
-        rolls.add(pins)
-        turn += 1
-        if (pins == 10 && turn % 2 != 0) {
-            rolls.add(0) // fake when strike
+        if (currentFrame == null) {
+            if (pins == 10) {
+                frames.add(Strike())
+            } else {
+                currentFrame = FrameWithTwoTurns(pins)
+                frames.add(currentFrame!!)
+            }
+        } else {
+            currentFrame!!.secondScore = pins
+            currentFrame = null
         }
     }
 
     fun score(): Int {
-        val frames = rolls.chunked(2).map { it[0] to it[1] }
-        return frames
-            .mapIndexed { index, pair ->
-                if (index == 0) {
-                    pair.sum()
-                } else {
-                    if (frames[index - 1].isStrike()) {
-                        2 * pair.sum()
-                    } else if (frames[index - 1].isSpare()) {
-                        pair.first + pair.sum()
-                    } else {
-                        pair.sum()
+        val totalScore =
+            (0..9)
+                .map { index ->
+                    when (val f = frames[index]) {
+                        is FrameWithTwoTurns if f.isSpare() -> {
+                            f.score() + frames[index + 1].firstScore
+                        }
+                        is FrameWithTwoTurns -> {
+                            f.score()
+                        }
+                        is Strike -> {
+                            when (val nextFrame = frames[index + 1]) {
+                                is FrameWithTwoTurns -> {
+                                    f.firstScore + nextFrame.score()
+                                }
+                                is Strike -> {
+                                    f.firstScore + nextFrame.firstScore + frames[index + 2].firstScore
+                                }
+                            }
+                        }
                     }
-                }
-            }.sum()
+                }.sum()
+        return totalScore
     }
 
     fun Pair<Int, Int>.sum() = first + second

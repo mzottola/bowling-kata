@@ -46,4 +46,14 @@ class BowlingTest {
         }
         Assertions.assertThat(bowlingGame.score()).isEqualTo(24)
     }
+
+//     Partie parfaite	12 × 10	300	Lancers bonus de la 10e frame
+    @Test
+    fun `should result to score 300 when perfect game`() {
+        val bowlingGame = BowlingGame()
+        (1..12).forEach {
+            bowlingGame.roll(10)
+        }
+        Assertions.assertThat(bowlingGame.score()).isEqualTo(300)
+    }
 }
